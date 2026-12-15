@@ -2,6 +2,10 @@
 
 ## unreleased
 
+### Documentation
+
+- Use `ec:///` URLs in the README examples; `ec:/path` is opened as a local file path ([#123](https://github.com/observingClouds/ecmwfspec/pull/123))
+
 ### Maintenance
 
 - Configure pre-commit hook updates to be quarterly ([#109](https://github.com/observingClouds/ecmwfspec/pull/109))

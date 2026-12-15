@@ -231,9 +231,6 @@ class ECFile(io.IOBase):
 
     def _cache_files(self) -> None:
         time.sleep(self.delay)
-        # Retrieve everything queued so far in one batch. Retrieval runs under the
-        # lock, so once a thread holds it, any batch that included its file has
-        # already finished; there is no need to wait on the queue itself.
         with self._lock:
             items = []
             while True:
@@ -349,9 +346,6 @@ class ECFileSystem(AbstractFileSystem):
         override: bool = False,
         **storage_options: Any,
     ):
-        # This filesystem is synchronous. Callers such as zarr-python 3 pass
-        # ``asynchronous``/``loop`` and wrap sync filesystems themselves, so drop them
-        # here instead of passing them to AbstractFileSystem twice.
         storage_options.pop("asynchronous", None)
         storage_options.pop("loop", None)
         super().__init__(

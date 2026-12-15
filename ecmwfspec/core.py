@@ -197,9 +197,6 @@ class ECFile(io.IOBase):
                     tape_files.append((None, inp_file))
                     continue
                 if df is None or df.empty:
-                    # Absent from ECFS. zarr routinely probes optional keys
-                    # (.zgroup, .zattrs, .zmetadata, ...), so this is not an error
-                    # and the listing already told us; skip the ecp round-trip.
                     logger.debug("Not in ECFS, skipping retrieval: %s", inp_file)
                     continue
                 tape = df["tape"].iloc[0] if "tape" in df.columns else None

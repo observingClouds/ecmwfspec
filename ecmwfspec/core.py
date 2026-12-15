@@ -133,7 +133,6 @@ class ECFile(io.IOBase):
         self.delay = delay
         self._file_queue = _file_queue
         self.order = "tape"
-        print(self._file)
         with _lock:
             if not Path(self._file).exists() or override:
                 self._file_queue.put((self._url, str(Path(self._file).parent)))

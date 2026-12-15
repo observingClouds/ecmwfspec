@@ -8,6 +8,7 @@ from tempfile import TemporaryDirectory
 from unittest import mock
 
 import fsspec
+import pandas as pd
 import pytest
 import xarray as xr
 from xarray.testing import assert_identical
@@ -163,6 +164,18 @@ def test_ectmp(patch_ectmp_dir: Path) -> None:
     assert Path(url.name) == write_file
     assert url.tell() == 0
     assert url.read() == "foo"
+
+
+def test_ectmp_ls(patch_ectmp_dir: Path) -> None:
+    """Listing an ectmp directory passes an ectmp URL to els."""
+    listing = pd.DataFrame({"path": ["foo.txt", "bar.txt"]})
+    ectmp = fsspec.filesystem(
+        "ectmp", ec_cache=patch_ectmp_dir, skip_instance_cache=True
+    )
+    with mock.patch.object(ecmwfspec.core.ecfs, "ls", return_value=listing) as ecfs_ls:
+        res = ectmp.ls("/user/dir", detail=False)
+    assert ecfs_ls.call_args.args[0] == "ectmp:/user/dir"
+    assert res == ["/user/dir/foo.txt", "/user/dir/bar.txt"]
 
 
 def test_ectmp_strpath(patch_ectmp_dir: Path) -> None:

@@ -8,6 +8,10 @@
 - Change dependabot update frequency of `uv.lock` to quarterly.
 - Drop support for Python 3.10 (end-of-life) and test on Python 3.11 to 3.14 ([#115](https://github.com/observingClouds/ecmwfspec/pull/115))
 
+### Fixes
+
+- Report the file size in `ls`/`info`/`size` instead of the number of listing columns (always 9)
+
 ### Dependencies
 
 - `[pytest](https://github.com/pytest-dev/pytest)`: 9.0.3 → 9.1.1 ([#94](https://github.com/observingClouds/ecmwfspec/pull/94))

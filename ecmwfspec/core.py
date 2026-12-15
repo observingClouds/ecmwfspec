@@ -460,7 +460,9 @@ class ECFileSystem(AbstractFileSystem):
         detail_list = [
             {
                 "name": str(path / file_entry.path),
-                "size": file_entry.size,
+                # file_entry is a pandas Series, so file_entry.size would be its
+                # number of fields rather than the file size column.
+                "size": int(file_entry["size"]) if detail else None,
                 "type": types[file_entry.permissions[0]] if detail else None,
                 "tape": file_entry.get("tape", None),
             }

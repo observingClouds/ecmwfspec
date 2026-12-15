@@ -7,6 +7,7 @@
 - Configure pre-commit hook updates to be quarterly ([#109](https://github.com/observingClouds/ecmwfspec/pull/109))
 - Change dependabot update frequency of `uv.lock` to quarterly.
 - Drop support for Python 3.10 (end-of-life) and test on Python 3.11 to 3.14 ([#115](https://github.com/observingClouds/ecmwfspec/pull/115))
+- Fix source build of `numcodecs` on Python 3.14 with GCC 15 (ubuntu-26.04 runners) ([#119](https://github.com/observingClouds/ecmwfspec/pull/119))
 
 ### Dependencies
 

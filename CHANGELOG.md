@@ -7,10 +7,16 @@
 - Configure pre-commit hook updates to be quarterly ([#109](https://github.com/observingClouds/ecmwfspec/pull/109))
 - Change dependabot update frequency of `uv.lock` to quarterly.
 - Drop support for Python 3.10 (end-of-life) and test on Python 3.11 to 3.14 ([#115](https://github.com/observingClouds/ecmwfspec/pull/115))
+- Remove the `xarray<=2024.11.0` pin and support zarr-python 3 (tests no longer pin `zarr<3`) ([#120](https://github.com/observingClouds/ecmwfspec/pull/120))
+- `ECFileSystem` accepts the `asynchronous`/`loop` options passed by zarr-python 3
+- A file that cannot be retrieved no longer aborts the retrieval of the other queued files; files the listing shows to be absent (e.g. zarr's optional `.zgroup`/`.zattrs`/`.zmetadata` probes) are skipped without an `ecp` call and logged at debug level
+- Fix a possible hang when waiting for queued retrievals
 
 ### Fixes
 
-- Report the file size in `ls`/`info`/`size` instead of the number of listing columns (always 9)
+- Fix listing `ectmp` directories, which raised "can't combine incompatible UPath protocols" ([#121](https://github.com/observingClouds/ecmwfspec/pull/121))
+- Remove a debug `print` of the local cache path on every file open ([#124](https://github.com/observingClouds/ecmwfspec/pull/124))
+- Report the file size in `ls`/`info`/`size` instead of the number of listing columns (always 9) ([#122](https://github.com/observingClouds/ecmwfspec/pull/122))
 
 ### Dependencies
 
@@ -22,8 +28,8 @@
 - `pre-commit`: 4.6.0 → 4.6.2 ([#110](https://github.com/observingClouds/ecmwfspec/pull/110))
 - `[fsspec](https://github.com/fsspec/filesystem_spec)`: 2026.4.0 → 2026.9.0 ([#112](https://github.com/observingClouds/ecmwfspec/pull/112))
 - `[certifi](https://github.com/certifi/python-certifi)`: 2026.1.4 → 2026.10.19 ([#114](https://github.com/observingClouds/ecmwfspec/pull/114))
-- `[filelock](https://github.com/tox-dev/filelock)`: 3.24.3 → 4.2.4 ([#115](https://github.com/observingClouds/ecmwfspec/pull/115))
 - `[virtualenv](https://github.com/pypa/virtualenv)`: 20.39.0 → 21.14.13 ([#117](https://github.com/observingClouds/ecmwfspec/pull/117))
+- `[filelock](https://github.com/tox-dev/filelock)`: 3.24.3 → 4.3.0 ([#118](https://github.com/observingClouds/ecmwfspec/pull/118))
 
 ## 0.0.7
 - Add option to retrieve files in tape order. [#53](https://github.com/observingClouds/ecmwfspec/pull/53)

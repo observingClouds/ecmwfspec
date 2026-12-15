@@ -1,6 +1,23 @@
 # Changelog
 
-## unreleased
+## 0.0.8
+
+### Breaking changes
+
+- Drop support for Python 3.10 (end-of-life); Python 3.11 to 3.14 are supported and tested ([#115](https://github.com/observingClouds/ecmwfspec/pull/115))
+
+### Improvements
+
+- Support zarr-python 3 and remove the `xarray<=2024.11.0` pin ([#120](https://github.com/observingClouds/ecmwfspec/pull/120))
+
+### Fixes
+
+- `ECFileSystem` accepts the `asynchronous`/`loop` options passed by zarr-python 3 ([#120](https://github.com/observingClouds/ecmwfspec/pull/120))
+- A file that cannot be retrieved no longer aborts the retrieval of the other queued files; files the listing shows to be absent (e.g. zarr's optional `.zgroup`/`.zattrs`/`.zmetadata` probes) are skipped without an `ecp` call and logged at debug level ([#120](https://github.com/observingClouds/ecmwfspec/pull/120))
+- Fix a possible hang when waiting for queued retrievals ([#120](https://github.com/observingClouds/ecmwfspec/pull/120))
+- Fix listing `ectmp` directories, which raised "can't combine incompatible UPath protocols" ([#121](https://github.com/observingClouds/ecmwfspec/pull/121))
+- Remove a debug `print` of the local cache path on every file open ([#124](https://github.com/observingClouds/ecmwfspec/pull/124))
+- Report the file size in `ls`/`info`/`size` instead of the number of listing columns (always 9) ([#122](https://github.com/observingClouds/ecmwfspec/pull/122))
 
 ### Documentation
 
@@ -8,27 +25,15 @@
 
 ### Maintenance
 
-- Configure pre-commit hook updates to be quarterly ([#109](https://github.com/observingClouds/ecmwfspec/pull/109))
-- Change dependabot update frequency of `uv.lock` to quarterly.
-- Drop support for Python 3.10 (end-of-life) and test on Python 3.11 to 3.14 ([#115](https://github.com/observingClouds/ecmwfspec/pull/115))
-- Remove the `xarray<=2024.11.0` pin and support zarr-python 3 (tests no longer pin `zarr<3`) ([#120](https://github.com/observingClouds/ecmwfspec/pull/120))
-- `ECFileSystem` accepts the `asynchronous`/`loop` options passed by zarr-python 3
-- A file that cannot be retrieved no longer aborts the retrieval of the other queued files; files the listing shows to be absent (e.g. zarr's optional `.zgroup`/`.zattrs`/`.zmetadata` probes) are skipped without an `ecp` call and logged at debug level
-- Fix a possible hang when waiting for queued retrievals
-
-### Fixes
-
-- Fix listing `ectmp` directories, which raised "can't combine incompatible UPath protocols" ([#121](https://github.com/observingClouds/ecmwfspec/pull/121))
-- Remove a debug `print` of the local cache path on every file open ([#124](https://github.com/observingClouds/ecmwfspec/pull/124))
-- Report the file size in `ls`/`info`/`size` instead of the number of listing columns (always 9) ([#122](https://github.com/observingClouds/ecmwfspec/pull/122))
+- Change Dependabot update interval to quarterly ([#108](https://github.com/observingClouds/ecmwfspec/pull/108))
+- Run pre-commit autoupdate only quarterly ([#109](https://github.com/observingClouds/ecmwfspec/pull/109))
 
 ### Dependencies
 
 - `[pytest](https://github.com/pytest-dev/pytest)`: 9.0.3 → 9.1.1 ([#94](https://github.com/observingClouds/ecmwfspec/pull/94))
 - `[actions/checkout](https://github.com/actions/checkout)`: 6 → 7 ([#97](https://github.com/observingClouds/ecmwfspec/pull/97))
 - `[pygments](https://github.com/pygments/pygments)`: 2.19.2 → 2.20.0 ([#99](https://github.com/observingClouds/ecmwfspec/pull/99))
-- `dask`: 2026.7.0 → 2026.7.1 ([#102](https://github.com/observingClouds/ecmwfspec/pull/102))
-- `[dask](https://github.com/dask/dask)`: 2026.3.0 → 2026.8.0 ([#111](https://github.com/observingClouds/ecmwfspec/pull/111))
+- `[dask](https://github.com/dask/dask)`: 2026.3.0 → 2026.8.0 ([#102](https://github.com/observingClouds/ecmwfspec/pull/102), [#111](https://github.com/observingClouds/ecmwfspec/pull/111))
 - `pre-commit`: 4.6.0 → 4.6.2 ([#110](https://github.com/observingClouds/ecmwfspec/pull/110))
 - `[fsspec](https://github.com/fsspec/filesystem_spec)`: 2026.4.0 → 2026.9.0 ([#112](https://github.com/observingClouds/ecmwfspec/pull/112))
 - `[certifi](https://github.com/certifi/python-certifi)`: 2026.1.4 → 2026.10.19 ([#114](https://github.com/observingClouds/ecmwfspec/pull/114))

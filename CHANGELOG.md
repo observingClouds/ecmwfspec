@@ -18,11 +18,9 @@
 
 ### Fixes
 
-- Fix listing `ectmp` directories, which raised "can't combine incompatible UPath protocols"
-
-### Fixes
-
-- Remove a debug `print` of the local cache path on every file open
+- Fix listing `ectmp` directories, which raised "can't combine incompatible UPath protocols" ([#121](https://github.com/observingClouds/ecmwfspec/pull/121))
+- Remove a debug `print` of the local cache path on every file open ([#124](https://github.com/observingClouds/ecmwfspec/pull/124))
+- Report the file size in `ls`/`info`/`size` instead of the number of listing columns (always 9) ([#122](https://github.com/observingClouds/ecmwfspec/pull/122))
 
 ### Dependencies
 

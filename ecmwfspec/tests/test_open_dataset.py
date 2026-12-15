@@ -219,12 +219,12 @@ def test_list_files(patch_dir: Path, netcdf_files: Path) -> None:
     res = ec.ls(folder_w_netcdffiles, detail=False)
     assert len(files) == len(res)
     res = ec.ls(folder_w_netcdffiles, detail=True)
+    sizes = {f.name: f.stat().st_size for f in files}
     for info in res:
         assert isinstance(info, dict)
         assert "name" in info
         assert "type" in info
-        assert "size" in info
-        assert info["size"] == 9
+        assert info["size"] == sizes[Path(info["name"]).name]
 
 
 def test_missing_file_in_batch(

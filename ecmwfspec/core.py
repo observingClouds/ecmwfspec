@@ -467,7 +467,7 @@ class ECFileSystem(AbstractFileSystem):
         detail_list = [
             {
                 "name": str(path / file_entry.path),
-                "size": file_entry.size,
+                "size": int(file_entry["size"]) if detail else None,
                 "type": types[file_entry.permissions[0]] if detail else None,
                 "tape": file_entry.get("tape", None),
             }

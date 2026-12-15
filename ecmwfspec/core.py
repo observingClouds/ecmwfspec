@@ -183,20 +183,26 @@ class ECFile(io.IOBase):
             for inp_file in all_files:
                 try:
                     df = ecfs.ls(inp_file, detail=True, order="tape")
-                    tape = (
-                        df["tape"].iloc[0]
-                        if not df.empty and "tape" in df.columns
-                        else None
-                    )
+                except FileNotFoundError:
+                    df = None
                 except (
-                    FileNotFoundError,
+                    ecfs.ECFSCommandError,
                     KeyError,
                     PermissionError,
                     TypeError,
                     ValueError,
                     IndexError,
                 ):
-                    tape = None
+                    # Unknown state: still attempt the copy, without a tape.
+                    tape_files.append((None, inp_file))
+                    continue
+                if df is None or df.empty:
+                    # Absent from ECFS. zarr routinely probes optional keys
+                    # (.zgroup, .zattrs, .zmetadata, ...), so this is not an error
+                    # and the listing already told us; skip the ecp round-trip.
+                    logger.debug("Not in ECFS, skipping retrieval: %s", inp_file)
+                    continue
+                tape = df["tape"].iloc[0] if "tape" in df.columns else None
                 tape_files.append((tape, inp_file))
 
             # Sort by tape to group retrievals
@@ -224,7 +230,7 @@ class ECFile(io.IOBase):
             ecfs.cp("ec:" + inp_file, str(local_path))
             local_path.chmod(self.file_permissions)
         except Exception as error:  # noqa: BLE001
-            logger.warning("Could not retrieve %s: %s", inp_file, error)
+            logger.debug("Could not retrieve %s: %s", inp_file, error)
 
     def _cache_files(self) -> None:
         time.sleep(self.delay)

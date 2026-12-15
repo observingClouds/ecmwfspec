@@ -9,7 +9,7 @@
 - Drop support for Python 3.10 (end-of-life) and test on Python 3.11 to 3.14 ([#115](https://github.com/observingClouds/ecmwfspec/pull/115))
 - Remove the `xarray<=2024.11.0` pin and support zarr-python 3 (tests no longer pin `zarr<3`)
 - `ECFileSystem` accepts the `asynchronous`/`loop` options passed by zarr-python 3
-- A file that cannot be retrieved no longer aborts the retrieval of the other queued files
+- A file that cannot be retrieved no longer aborts the retrieval of the other queued files; files the listing shows to be absent (e.g. zarr's optional `.zgroup`/`.zattrs`/`.zmetadata` probes) are skipped without an `ecp` call and logged at debug level
 - Fix a possible hang when waiting for queued retrievals
 
 ### Dependencies

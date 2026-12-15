@@ -1,9 +1,11 @@
 """Testing opening of datasets."""
 
 import importlib
+import logging
 import os
 import shutil
 from pathlib import Path
+from queue import Queue
 from tempfile import TemporaryDirectory
 from unittest import mock
 
@@ -210,3 +212,24 @@ def test_list_files(patch_dir: Path, netcdf_files: Path) -> None:
         assert "type" in info
         assert "size" in info
         assert info["size"] == 9
+
+
+def test_missing_file_in_batch(
+    patch_dir: Path, netcdf_files: Path, caplog: pytest.LogCaptureFixture
+) -> None:
+    """A missing file is skipped without ecp and does not block the others."""
+    existing = str(next(iter(netcdf_files.rglob("*.nc"))))
+    missing = str(Path(existing).parent / ".zgroup")
+    ec_file = ecmwfspec.core.ECFile(
+        existing, str(patch_dir / "unused"), patch_dir, _file_queue=Queue()
+    )
+    with (
+        mock.patch.object(
+            ecmwfspec.core.ecfs, "cp", wraps=ecmwfspec.core.ecfs.cp
+        ) as cp,
+        caplog.at_level(logging.DEBUG, logger="ecmwfspec"),
+    ):
+        ec_file._retrieve_items([(missing, ""), (existing, "")])
+    assert [c.args[0] for c in cp.call_args_list] == [f"ec:{existing}"]
+    assert (patch_dir / existing.strip("/")).exists()
+    assert not [r for r in caplog.records if r.levelno > logging.DEBUG]

@@ -16,6 +16,10 @@
 
 - Fix listing `ectmp` directories, which raised "can't combine incompatible UPath protocols"
 
+### Fixes
+
+- Remove a debug `print` of the local cache path on every file open
+
 ### Dependencies
 
 - `[pytest](https://github.com/pytest-dev/pytest)`: 9.0.3 → 9.1.1 ([#94](https://github.com/observingClouds/ecmwfspec/pull/94))

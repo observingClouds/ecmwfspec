@@ -7,6 +7,10 @@
 - Configure pre-commit hook updates to be quarterly ([#109](https://github.com/observingClouds/ecmwfspec/pull/109))
 - Change dependabot update frequency of `uv.lock` to quarterly.
 - Drop support for Python 3.10 (end-of-life) and test on Python 3.11 to 3.14 ([#115](https://github.com/observingClouds/ecmwfspec/pull/115))
+- Remove the `xarray<=2024.11.0` pin and support zarr-python 3 (tests no longer pin `zarr<3`)
+- `ECFileSystem` accepts the `asynchronous`/`loop` options passed by zarr-python 3
+- A file that cannot be retrieved no longer aborts the retrieval of the other queued files
+- Fix a possible hang when waiting for queued retrievals
 
 ### Dependencies
 

@@ -7,7 +7,7 @@ import threading
 import time
 import warnings
 from pathlib import Path
-from queue import Queue
+from queue import Empty, Queue
 from typing import (
     IO,
     Any,
@@ -204,37 +204,43 @@ class ECFile(io.IOBase):
 
             for tape, inp_file in tape_files:
                 logger.debug("Retrieving file: %s (tape: %s)", inp_file, tape)
-                local_path = self.ec_cache / Path(inp_file.strip("/"))
-                ecfs.cp("ec:" + inp_file, str(local_path))
-                local_path.chmod(self.file_permissions)
+                self._retrieve_item(inp_file)
         else:
             # Normal retrieval without tape grouping
             for inp_file in all_files:
                 logger.debug("Retrieving file: %s", inp_file)
-                local_path = self.ec_cache / Path(inp_file.strip("/"))
-                ecfs.cp("ec:" + inp_file, str(local_path))
-                local_path.chmod(self.file_permissions)
+                self._retrieve_item(inp_file)
+
+    def _retrieve_item(self, inp_file: str) -> None:
+        """Copy a single file from the tape archive into the cache.
+
+        Failures are logged instead of raised: the queue holds files requested by
+        several (possibly concurrent) callers, so one missing file must not abort
+        the retrieval of the others. The caller that requested a file that could
+        not be retrieved gets a FileNotFoundError when opening its local copy.
+        """
+        local_path = self.ec_cache / Path(inp_file.strip("/"))
+        try:
+            ecfs.cp("ec:" + inp_file, str(local_path))
+            local_path.chmod(self.file_permissions)
+        except Exception as error:  # noqa: BLE001
+            logger.warning("Could not retrieve %s: %s", inp_file, error)
 
     def _cache_files(self) -> None:
         time.sleep(self.delay)
+        # Retrieve everything queued so far in one batch. Retrieval runs under the
+        # lock, so once a thread holds it, any batch that included its file has
+        # already finished; there is no need to wait on the queue itself.
         with self._lock:
             items = []
-            if self._file_queue.qsize() > 0:
-                self._file_queue.put(("finish", "finish"))
-                for _ in range(self._file_queue.qsize() - 1):
-                    items.append(self._file_queue.get())
-                    self._file_queue.task_done()
+            while True:
                 try:
-                    self._retrieve_items(items)
-                except Exception:
-                    _ = [
-                        self._file_queue.get() for _ in range(self._file_queue.qsize())
-                    ]
-                    self._file_queue.task_done()
-                    raise
-                _ = self._file_queue.get()
+                    items.append(self._file_queue.get_nowait())
+                except Empty:
+                    break
                 self._file_queue.task_done()
-        self._file_queue.join()
+            if items:
+                self._retrieve_items(items)
         self._file_obj = self._open_local_file()
 
     def __fspath__(self) -> str:
@@ -340,6 +346,11 @@ class ECFileSystem(AbstractFileSystem):
         override: bool = False,
         **storage_options: Any,
     ):
+        # This filesystem is synchronous. Callers such as zarr-python 3 pass
+        # ``asynchronous``/``loop`` and wrap sync filesystems themselves, so drop them
+        # here instead of passing them to AbstractFileSystem twice.
+        storage_options.pop("asynchronous", None)
+        storage_options.pop("loop", None)
         super().__init__(
             block_size=block_size,
             asynchronous=False,

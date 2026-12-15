@@ -44,7 +44,14 @@ def test_xr_accessor(patch_dir: Path, zarr_file: Path) -> None:
     dataset["precip"].ecfs.stage()
     assert dataset["precip"]._in_memory is False, "dataset has been loaded into memory"
     assert os.path.exists(path_to_precip_chunks), "chunks were not requested"
-    files = os.listdir(path_to_precip_chunks)
+    # Chunk keys depend on the zarr format (v2: "0.0.0", v3: "c/0/0/0"),
+    # so count chunk files recursively and ignore metadata documents.
+    metadata = {"zarr.json", ".zarray", ".zattrs"}
+    files = [
+        f
+        for f in Path(path_to_precip_chunks).rglob("*")
+        if f.is_file() and f.name not in metadata
+    ]
     assert len(files) == 2, "chunks files are missing"
     dataset_original.load()
     shutil.rmtree(zarr_file1)

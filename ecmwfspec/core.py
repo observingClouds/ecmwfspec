@@ -435,7 +435,7 @@ class ECFileSystem(AbstractFileSystem):
             raise TypeError(f"Path type {type(path)} not supported.")
 
         if self.protocol == "ectmp":
-            url = "ectmp:/" / path.relative_to(path.anchor)
+            url = "ectmp:/" + path.relative_to(path.anchor).as_posix()
         else:
             url = path
 

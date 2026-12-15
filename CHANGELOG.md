@@ -12,6 +12,10 @@
 - A file that cannot be retrieved no longer aborts the retrieval of the other queued files; files the listing shows to be absent (e.g. zarr's optional `.zgroup`/`.zattrs`/`.zmetadata` probes) are skipped without an `ecp` call and logged at debug level
 - Fix a possible hang when waiting for queued retrievals
 
+### Fixes
+
+- Fix listing `ectmp` directories, which raised "can't combine incompatible UPath protocols"
+
 ### Dependencies
 
 - `[pytest](https://github.com/pytest-dev/pytest)`: 9.0.3 → 9.1.1 ([#94](https://github.com/observingClouds/ecmwfspec/pull/94))
